@@ -7,7 +7,7 @@ constexpr int SDA_PIN  = 27;
 constexpr int SCL_PIN  = 14;
 constexpr int INTM_PIN = 26;
 
-constexpr uint32_t PRINT_INTERVAL_MS = 100;
+constexpr uint32_t PRINT_INTERVAL_MS = 500;
 
 Adafruit_LIS2MDL magnetometer(12345);
 uint32_t lastPrint = 0;
@@ -26,7 +26,11 @@ void setup() {
 
   if (!magnetometer.begin(0x1E, &Wire)) {
     Serial.println("Sensor not detected at address 0x1E.");
-    Serial.println("Check power, ground, SDA=27, and SCL=12.");
+    Serial.print("Check power, ground, SDA=");
+    Serial.print(SDA_PIN);
+    Serial.print(", and SCL=");
+    Serial.print(SCL_PIN);
+    Serial.println(".");
 
     while (true) {
       delay(1000);
@@ -35,13 +39,13 @@ void setup() {
 
   Serial.println("Sensor detected.");
   Serial.println("Fields are in microtesla (uT).");
-  Serial.println("time_ms,Bx_uT,By_uT,Bz_uT,Btotal_uT,Btotal_mT");
+  Serial.println("Readout: X, Y, Z and total field (uT); total also in mT.");
 }
 
 void loop() {
   const uint32_t now = millis();
 
-  if (now - lastPrint < 500) {
+  if (now - lastPrint < PRINT_INTERVAL_MS) {
     return;
   }
   lastPrint = now;
